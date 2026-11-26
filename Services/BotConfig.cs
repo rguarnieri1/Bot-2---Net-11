@@ -52,7 +52,7 @@ public class AccountConfig
     // Nessun importo totale investibile (capitale illimitato): ogni trade investe questo importo fisso in €
     [JsonProperty("capitalPerTrade")] public decimal CapitalPerTrade { get; set; } = 10m;
     [JsonProperty("rewardRiskRatio")] public decimal RewardRiskRatio { get; set; } = 2.0m;
-    [JsonProperty("commissionsPercent")] public decimal CommissionsPercent { get; set; } = 0.40m;
+    [JsonProperty("commissionsPercent")] public decimal CommissionsPercent { get; set; } = 1.0m;
     [JsonProperty("taxRate")] public decimal TaxRate { get; set; } = 0.26m;
 }
 

@@ -12,7 +12,7 @@ public class SyntheticBacktest
         _riskManager = new RiskManager(
             capitalPerTrade: capitalPerTrade,
             rewardRiskRatio: 2.0m,
-            commissionsPercent: 0.40m,
+            commissionsPercent: 1.0m,
             taxRate: 0.26m
         );
         _random = new Random(42);  // Seed per reproducibilità

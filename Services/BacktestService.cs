@@ -15,7 +15,7 @@ public class BacktestService
         _riskManager = new RiskManager(
             capitalPerTrade,
             rewardRiskRatio: 2.0m,
-            commissionsPercent: 0.40m,
+            commissionsPercent: 1.0m,
             taxRate: 0.26m
         );
     }
