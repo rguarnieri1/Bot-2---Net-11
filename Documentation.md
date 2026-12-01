@@ -4,7 +4,7 @@ Documentazione tecnica basata sul codice sorgente attuale del progetto `1 - Bot 
 
 ## 1. Panoramica
 
-Bot 1 è un'applicazione console .NET 10 per il trading automatico di criptovalute. Analizza periodicamente un ampio paniere di crypto (filtrato per capitalizzazione ≥ $500.000 tramite CoinGecko), applica una strategia trend-following basata su EMA Ribbon, valida ogni segnale con un modulo di risk management e notifica l'utente (console, desktop toast, email). Include anche due modalità di backtest (una "reale" basata su candele storiche e una sintetica basata su distribuzioni statistiche).
+Bot 1 è un'applicazione console .NET 10 per il trading automatico di criptovalute. Analizza periodicamente un ampio paniere di crypto (filtrato per capitalizzazione ≥ $500.000 tramite CoinGecko), applica una strategia trend-following basata su EMA Ribbon, valida ogni segnale con un modulo di risk management e notifica l'utente (console, desktop toast). Include anche due modalità di backtest (una "reale" basata su candele storiche e una sintetica basata su distribuzioni statistiche).
 
 Punto di ingresso: `Program.cs`.
 
@@ -28,15 +28,15 @@ Services/
   BotSchedulerService.cs                     Orchestratore del ciclo live (timer, scansione, notifiche)
   CryptoDataService.cs                       Recupero dati mercato (Crypto.com → Bybit → dati demo)
   RiskManager.cs                             Position sizing, calcolo P&L/tasse, metriche di performance
-  NotificationService.cs                     Notifiche console, log file, toast Windows, email
+  NotificationService.cs                     Notifiche console, log file, toast Windows
   ReportingService.cs                        Persistenza trade (Data/trades.json), report settimanale
   BacktestService.cs                         Backtest su dati storici reali (parzialmente implementato)
   SyntheticBacktest.cs                       Backtest sintetico basato su distribuzione statistica
 config.json                                  Configurazione "di progetto" (parametri strategia, risk, reporting)
-appsettings.json / appsettings.local.json    Configurazione runtime (.NET), incl. credenziali email
+appsettings.json / appsettings.local.json    Configurazione runtime (.NET)
 ```
 
-> Nota: `config.json` e `appsettings.json` sono due file di configurazione paralleli con schema diverso. Solo `appsettings.json`/`appsettings.local.json` vengono effettivamente letti dal codice (sezione `Notifications` in `NotificationService`); `config.json` non risulta referenziato da nessuna classe — sembra un file descrittivo/di riferimento non ancora cablato al codice.
+> Nota: `config.json` e `appsettings.json` sono due file di configurazione paralleli con schema diverso. `config.json` non risulta referenziato da nessuna classe — sembra un file descrittivo/di riferimento non ancora cablato al codice.
 
 ## 4. Modelli dati (`Models/Cryptocurrency.cs`)
 
@@ -138,11 +138,8 @@ Canali di notifica per ogni segnale generato:
 1. **Log su file** — `Logs/signals_yyyy-MM-dd.log`.
 2. **Console** — output colorato (verde per BUY, rosso per SELL) con tutti gli indicatori, più un beep.
 3. **Toast Windows** — tramite script PowerShell (`Windows.UI.Notifications`) lanciato come processo esterno.
-4. **Email (opzionale)** — via SMTP (default Gmail, porta 587, SSL); corpo HTML formattato con dettagli del segnale.
 
-Configurazione email caricata con priorità: variabili d'ambiente (`ENABLE_EMAIL_ALERTS`, `SMTP_SERVER`, `SMTP_PORT`, `EMAIL_FROM`, `EMAIL_APP_PASSWORD`, `EMAIL_TO`, `EMAIL_ON_SIGNAL`, `EMAIL_ON_TRADE`, `EMAIL_ON_ERROR`) → sezione `Notifications` di `appsettings.json`/`appsettings.local.json` → valori di default. Se `EmailFrom`/`EmailAppPassword` mancano, l'invio email viene saltato con warning.
-
-Esiste anche `SendClosedTradeNotificationAsync` e `SendEmailTradeNotificationAsync` per notificare la chiusura di un trade (usati da `ReportingService.CloseTradeAsync`, non ancora richiamato dal ciclo live automatico).
+Esiste anche `SendClosedTradeNotificationAsync` per notificare la chiusura di un trade (usato da `ReportingService.CloseTradeAsync`, non ancora richiamato dal ciclo live automatico).
 
 ## 10. Persistenza e reportistica (`Services/ReportingService.cs`)
 
