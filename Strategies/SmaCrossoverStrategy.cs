@@ -21,6 +21,18 @@ public class SmaCrossoverStrategy
         _rsiExtremeOversold = rsiOversold;
     }
 
+    // Filtro "mercato laterale" sulla singola moneta: la chiusura deve essere almeno il 3% lontana dalla propria
+    // EMA a 5 periodi (in valore assoluto), altrimenti la moneta è laterale e il segnale viene scartato.
+    private const int SidewaysEmaPeriod = 5;
+    private const decimal MinDistanceFromEma = 0.03m;
+
+    private static bool IsSideways(List<Candle> candles)
+    {
+        var ema = TechnicalIndicators.CalculateEMA(candles.Select(c => c.Close).ToList(), SidewaysEmaPeriod);
+        return ema.Count == 0 || ema.Last() <= 0
+            || Math.Abs(candles.Last().Close - ema.Last()) / ema.Last() < MinDistanceFromEma;
+    }
+
     public AnalysisResult Analyze(string symbol, List<Candle> candles)
     {
         var result = new AnalysisResult
@@ -158,6 +170,13 @@ public class SmaCrossoverStrategy
         if (isDowntrendAligned && currentRSI < _rsiExtremeOversold)
         {
             result.Signal = "Rejected - RSI oversold (extended move)";
+            return result;
+        }
+
+        // Filtro mercato laterale (sulla moneta, non su BTC)
+        if (IsSideways(candles))
+        {
+            result.Signal = "Rejected - Sideways (close within 3% of EMA5)";
             return result;
         }
 
